@@ -1,0 +1,6 @@
+{
+  "name": "Lestari Sale — Keripik Pisang Sale Artisanal",
+  "description": "Profil UMKM dan etalase resmi Lestari Sale, pengrajin keripik pisang sale tradisional dengan kemasan modern, rasa otentik, dan pemesanan mudah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
