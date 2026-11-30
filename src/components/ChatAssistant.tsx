@@ -21,6 +21,20 @@ const QUICK_PROMPTS = [
   'Cara pesan untuk reseller',
 ];
 
+function renderFormattedText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={index} className="font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={index}>{part}</span>;
+  });
+}
+
 function getTimeLabel(): string {
   return new Date().toLocaleTimeString('id-ID', {
     hour: '2-digit',
@@ -104,10 +118,18 @@ export function ChatAssistant() {
         }),
       });
 
-      const data = (await response.json()) as {
-        reply?: string;
-        error?: string;
-      };
+      const rawText = await response.text();
+      let data: { reply?: string; error?: string } = {};
+
+      if (rawText.trim().length > 0) {
+        try {
+          data = JSON.parse(rawText) as { reply?: string; error?: string };
+        } catch {
+          if (response.ok) {
+            data = { reply: rawText.trim() };
+          }
+        }
+      }
 
       if (!response.ok || data.error) {
         setLastFailedPrompt(cleanText);
@@ -118,7 +140,7 @@ export function ChatAssistant() {
             role: 'error',
             text:
               data.error ||
-              'Maaf, asisten sedang tidak dapat dijangkau. Silakan coba kembali.',
+              `Layanan asisten sedang tidak tersedia (HTTP ${response.status}). Silakan coba beberapa saat lagi.`,
             timestamp: getTimeLabel(),
           },
         ]);
@@ -185,7 +207,7 @@ export function ChatAssistant() {
                 Asisten Lestari Sale
               </h2>
               <p className="text-xs text-[#E7D3B8] truncate mt-0.5">
-                Layanan informasi produk & pemesanan
+                Layanan produk & pemesanan
               </p>
             </div>
 
@@ -232,7 +254,7 @@ export function ChatAssistant() {
                           : 'bg-white border border-[#E7E2D8] text-[#1C1917] rounded-bl-sm'
                     }`}
                   >
-                    {msg.text}
+                    {renderFormattedText(msg.text)}
                   </div>
                   <span className="mt-1 px-1 text-[11px] text-[#78716C] tabular-nums">
                     {msg.timestamp}
